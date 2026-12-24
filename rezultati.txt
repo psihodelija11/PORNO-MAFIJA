@@ -2,7 +2,7 @@ Ledu: W W W -2 W L L L W L W W L L W W W W L L W
 Goran J: W W W W W W W W L L W W -2 L W W W W W W L W L
 Yapanac: W W W W -2 W W L L L -2 W -2 W W L W L -2 W L W
 Ftk: W W W W W -2 L W L W W W W W L W L W W W L L W
-Meljak: W W W W -2 W W W L L W W L W W W L W W W W W W
+Meljak: W W W W -2 W W W L L W W L W W W L W W W W W 
 Igor: L W W L -2 W W W W L W W W W W W W W -2 W L W L
 Zeljko: L W W W W W W L W W W W L W L L L W W W L W
 Doncula: L L W W W W L L L -2 W W L L W W -2 -2 W W W
