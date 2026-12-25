@@ -19,32 +19,19 @@
     };
   </script>
   <style>
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #0f172a;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #334155;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #475569;
-    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
     @keyframes slideUp {
       from { opacity: 0; transform: translate(-50%, 16px); }
       to { opacity: 1; transform: translate(-50%, 0); }
     }
-    .toast-enter {
-      animation: slideUp 0.25s ease-out forwards;
-    }
+    .toast-enter { animation: slideUp 0.25s ease-out forwards; }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
   <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-    
     <header class="mb-8 sm:mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-800/80 pb-6">
       <div>
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold tracking-wide uppercase mb-3">
@@ -221,6 +208,7 @@ Petar WWW-2LWW" class="w-full rounded-xl bg-slate-950 border border-slate-800 fo
 
   <script>
     let currentPlayers = [];
+    let lastRenderedRanks = {};
     let allAuditsOpen = false;
     const expandedRows = new Set();
 
@@ -370,31 +358,16 @@ Petar WWW-2LWW" class="w-full rounded-xl bg-slate-950 border border-slate-800 fo
     function renderMovementBadge(playerName, currentRank, prevRanks) {
       const prevRank = prevRanks[playerName];
       if (typeof prevRank !== 'number') {
-        return `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-slate-800/80 text-slate-400 text-[10px] font-semibold tracking-wide" title="Nema prethodne pozicije">NOVO</span>`;
+        return `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-slate-800/80 text-slate-400 text-[10px] font-semibold">NOVO</span>`;
       }
-      const diff = prevRank - currentRank; // > 0 znači skok gore (npr. sa 5. na 2. => +3)
+      const diff = prevRank - currentRank;
       if (diff > 0) {
-        return `
-          <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold tabular-nums" title="Skok sa #${prevRank} na #${currentRank}">
-            <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor"><path d="M10 4l6 8H4l6-8z"/></svg>
-            ${diff}
-          </span>
-        `;
+        return `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-extrabold tabular-nums" title="Sa #${prevRank} na #${currentRank}">▲ ${diff}</span>`;
       }
       if (diff < 0) {
-        const drop = Math.abs(diff);
-        return `
-          <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-rose-500/15 border border-rose-500/30 text-rose-400 text-[11px] font-bold tabular-nums" title="Pad sa #${prevRank} na #${currentRank}">
-            <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor"><path d="M10 16l-6-8h12l-6 8z"/></svg>
-            ${drop}
-          </span>
-        `;
+        return `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-rose-500/20 border border-rose-400/50 text-rose-300 text-xs font-extrabold tabular-nums" title="Sa #${prevRank} na #${currentRank}">▼ ${Math.abs(diff)}</span>`;
       }
-      return `
-        <span class="inline-flex items-center justify-center px-1.5 py-1 rounded-md bg-amber-500/10 border border-amber-400/25 text-amber-400" title="Bez promene (#${currentRank})">
-          <span class="block w-3 h-[2px] rounded-full bg-amber-400"></span>
-        </span>
-      `;
+      return `<span class="inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-extrabold" title="Bez promene (#${currentRank})">—</span>`;
     }
 
     function renderMiniTables() {
@@ -477,10 +450,8 @@ Petar WWW-2LWW" class="w-full rounded-xl bg-slate-950 border border-slate-800 fo
       return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    function renderTable() {
+    function renderTableWithRanks(prevRanks = loadPrevRanks()) {
       tableBody.innerHTML = '';
-      const prevRanks = loadPrevRanks();
-
       if (currentPlayers.length === 0) {
         emptyState.classList.remove('hidden');
         renderMiniTables();
@@ -507,7 +478,7 @@ Petar WWW-2LWW" class="w-full rounded-xl bg-slate-950 border border-slate-800 fo
         tr.addEventListener('click', () => {
           if (expandedRows.has(p.name)) expandedRows.delete(p.name);
           else expandedRows.add(p.name);
-          renderTable();
+          renderTableWithRanks(prevRanks);
         });
         tableBody.appendChild(tr);
 
@@ -535,6 +506,11 @@ Petar WWW-2LWW" class="w-full rounded-xl bg-slate-950 border border-slate-800 fo
       const rawText = playerInput.value;
       saveToStorage(rawText);
       saveOddsToStorage(roiOddsInput.value);
+
+      const storedRanks = loadPrevRanks();
+      const baselineForComparison =
+        Object.keys(lastRenderedRanks).length > 0 ? lastRenderedRanks : storedRanks;
+
       const lines = rawText.split(/\r?\n/);
       const results = [];
       try {
@@ -548,16 +524,19 @@ Petar WWW-2LWW" class="w-full rounded-xl bg-slate-950 border border-slate-800 fo
         showError(err.message);
         return;
       }
+
       results.sort((a, b) => b.points - a.points);
       currentPlayers = results;
 
-      if (updateBaseline) {
-        const map = {};
-        currentPlayers.forEach((p, idx) => { map[p.name] = idx + 1; });
-        savePrevRanks(map);
+      const nextRanks = {};
+      currentPlayers.forEach((p, idx) => { nextRanks[p.name] = idx + 1; });
+
+      if (updateBaseline || Object.keys(storedRanks).length === 0) {
+        savePrevRanks(nextRanks);
       }
 
-      renderTable();
+      renderTableWithRanks(baselineForComparison);
+      lastRenderedRanks = nextRanks;
     }
 
     btnSnapshot.addEventListener('click', () => {
@@ -568,13 +547,14 @@ Petar WWW-2LWW" class="w-full rounded-xl bg-slate-950 border border-slate-800 fo
       const map = {};
       currentPlayers.forEach((p, idx) => { map[p.name] = idx + 1; });
       savePrevRanks(map);
-      renderTable();
+      lastRenderedRanks = { ...map };
+      renderTableWithRanks(map);
       showToast('Trenutni poredak je sačuvan kao baza!');
     });
 
     btnCopyMarkdown.addEventListener('click', () => {
       if (currentPlayers.length === 0) { showError('Nema podataka za kopiranje. Prvo izračunaj tabelu.'); return; }
-      const md = buildMarkdownTable(currentPlayers, loadPrevRanks());
+      const md = buildMarkdownTable(currentPlayers, lastRenderedRanks);
       const tempArea = document.createElement('textarea');
       tempArea.value = md;
       tempArea.style.position = 'fixed';
@@ -591,17 +571,18 @@ Petar WWW-2LWW" class="w-full rounded-xl bg-slate-950 border border-slate-800 fo
       playerInput.value = '';
       saveToStorage('');
       savePrevRanks({});
+      lastRenderedRanks = {};
       currentPlayers = [];
       expandedRows.clear();
       hideError();
-      renderTable();
+      renderTableWithRanks({});
     });
     btnToggleAllAudit.addEventListener('click', () => {
       if (currentPlayers.length === 0) return;
       allAuditsOpen = !allAuditsOpen;
       if (allAuditsOpen) currentPlayers.forEach((p) => expandedRows.add(p.name));
       else expandedRows.clear();
-      renderTable();
+      renderTableWithRanks(lastRenderedRanks);
     });
 
     let inputTimer = null;
@@ -612,7 +593,7 @@ Petar WWW-2LWW" class="w-full rounded-xl bg-slate-950 border border-slate-800 fo
       if (saved !== null) playerInput.value = saved;
       const savedOdds = loadOddsFromStorage();
       if (savedOdds !== null) roiOddsInput.value = savedOdds;
-      calculate();
+      calculate({ updateBaseline: true });
     });
   </script>
 </body></html>
