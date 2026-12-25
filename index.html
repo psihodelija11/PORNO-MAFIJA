@@ -63,6 +63,9 @@
         <button id="btnReload" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors cursor-pointer">
           Osveži rezultate
         </button>
+        <button id="btnResetLocks" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-950/60 hover:bg-amber-900/60 text-amber-200 border border-amber-700/50 transition-colors cursor-pointer">
+          Reset strelica
+        </button>
         <button id="btnCopyMarkdown" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition-colors inline-flex items-center gap-1.5 cursor-pointer">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
@@ -92,7 +95,7 @@
             <tr class="bg-slate-950/60 text-slate-400 text-xs uppercase tracking-wider border-b border-slate-800">
               <th class="py-3.5 px-4 sm:px-6 text-center w-14">#</th>
               <th class="py-3.5 px-2 text-center w-16" title="Promena pozicije">Promena</th>
-              <th class="py-3.5 px-4">Igrač</th>
+              <th class="py-3.5 px-4">Igrač &amp; Forma</th>
               <th class="py-3.5 px-4 text-center">Poeni</th>
               <th class="py-3.5 px-4 text-center">Zadnjih 5</th>
               <th class="py-3.5 px-4 text-center">Streak</th>
@@ -159,12 +162,13 @@
   <script>
     let rawResultsText = '';
     let currentPlayers = [];
-    let prevRanksMap = {};
+    let locksMap = {};
     let allAuditsOpen = false;
     const expandedRows = new Set();
 
     const roiOddsInput = document.getElementById('roiOddsInput');
     const btnReload = document.getElementById('btnReload');
+    const btnResetLocks = document.getElementById('btnResetLocks');
     const btnCopyMarkdown = document.getElementById('btnCopyMarkdown');
     const btnToggleAllAudit = document.getElementById('btnToggleAllAudit');
     const statusText = document.getElementById('statusText');
@@ -184,7 +188,7 @@
 
     const ODDS_STORAGE_KEY = 'kalkulator_tabele_roi_odds_v2';
     const RANKS_STORAGE_KEY = 'kalkulator_tabele_ranks_v4';
-    const TEXT_HASH_KEY = 'kalkulator_tabele_last_text_v4';
+    const LOCKS_STORAGE_KEY = 'kalkulator_tabele_locks_v1';
 
     function loadRanks() {
       try { return JSON.parse(localStorage.getItem(RANKS_STORAGE_KEY) || '{}'); } catch (e) { return {}; }
@@ -192,11 +196,11 @@
     function saveRanks(map) {
       try { localStorage.setItem(RANKS_STORAGE_KEY, JSON.stringify(map)); } catch (e) {}
     }
-    function loadLastText() {
-      try { return localStorage.getItem(TEXT_HASH_KEY) || ''; } catch (e) { return ''; }
+    function loadLocks() {
+      try { return JSON.parse(localStorage.getItem(LOCKS_STORAGE_KEY) || '{}'); } catch (e) { return {}; }
     }
-    function saveLastText(txt) {
-      try { localStorage.setItem(TEXT_HASH_KEY, txt); } catch (e) {}
+    function saveLocks(map) {
+      try { localStorage.setItem(LOCKS_STORAGE_KEY, JSON.stringify(map)); } catch (e) {}
     }
 
     function getRoiOdds() {
@@ -240,7 +244,7 @@
     function scorePlayer(name, tokens) {
       let points = 0, wStreak = 0, lStreak = 0, maxWStreak = 0, maxLStreak = 0;
       let wCount = 0, lCount = 0, doubleLCount = 0, bonusWinsCount = 0, bonus = false;
-      const history = [], audit = [];
+      const history = [], audit = [], rawLast5 = [];
 
       for (let idx = 0; idx < tokens.length; idx++) {
         const tok = tokens[idx];
@@ -271,6 +275,7 @@
           streakNote = `Skipra -2, L ${prevL}→${lStreak}L`;
         }
         history.push(symbol);
+        rawLast5.push(tok);
         audit.push({ step: idx + 1, token: tok, delta, sum: points, streak: streakNote, symbol });
       }
 
@@ -286,21 +291,33 @@
       return {
         name, points, wStreak, lStreak, maxWStreak, maxLStreak,
         wCount, lCount, totalL, doubleLCount, bonusWinsCount, roi,
-        bonus: wStreak >= 3, streakLabel, last5: history.slice(-5), last5Points, hasLast5: last5Audit.length > 0, audit,
+        bonus: wStreak >= 3, streakLabel, last5: history.slice(-5), formTokens: rawLast5.slice(-5),
+        last5Points, hasLast5: last5Audit.length > 0, audit,
       };
     }
 
+    function renderFormBadges(tokens) {
+      if (!tokens || tokens.length === 0) return '';
+      const chips = tokens.map((tok) => {
+        if (tok === 'W') {
+          return `<span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40" title="W">W</span>`;
+        }
+        if (tok === '-2') {
+          return `<span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded text-[10px] font-extrabold bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/50" title="-2">-2</span>`;
+        }
+        return `<span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded text-[10px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40" title="L">L</span>`;
+      }).join('');
+      return `<span class="inline-flex items-center gap-1 flex-wrap">${chips}</span>`;
+    }
+
     function renderMovementBadge(playerName, currentRank) {
-      const prevRank = prevRanksMap[playerName];
-      if (typeof prevRank !== 'number') {
-        return `<span class="inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-extrabold" title="Bez promene">—</span>`;
-      }
-      const diff = prevRank - currentRank;
+      const lock = locksMap[playerName];
+      const diff = lock && typeof lock.diff === 'number' ? lock.diff : 0;
       if (diff > 0) {
-        return `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-extrabold tabular-nums" title="Sa #${prevRank} na #${currentRank}">▲ ${diff}</span>`;
+        return `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-extrabold tabular-nums" title="Zaključano na #${currentRank}">▲ ${diff}</span>`;
       }
       if (diff < 0) {
-        return `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-rose-500/20 border border-rose-400/50 text-rose-300 text-xs font-extrabold tabular-nums" title="Sa #${prevRank} na #${currentRank}">▼ ${Math.abs(diff)}</span>`;
+        return `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-rose-500/20 border border-rose-400/50 text-rose-300 text-xs font-extrabold tabular-nums" title="Zaključano na #${currentRank}">▼ ${Math.abs(diff)}</span>`;
       }
       return `<span class="inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-extrabold" title="Bez promene (#${currentRank})">—</span>`;
     }
@@ -350,21 +367,19 @@
 
     function buildMarkdownTable(players) {
       const lines = [
-        '| # | ± | Igrač | Poeni | Zadnjih 5 | Streak | Bonus |',
-        '| :---: | :---: | :--- | :---: | :---: | :---: | :---: |',
+        '| # | ± | Igrač | Forma | Poeni | Zadnjih 5 | Streak | Bonus |',
+        '| :---: | :---: | :--- | :---: | :---: | :---: | :---: | :---: |',
       ];
       players.forEach((p, i) => {
         const rank = i + 1;
-        const prev = prevRanksMap[p.name];
+        const diff = locksMap[p.name]?.diff || 0;
         let moveText = '—';
-        if (typeof prev === 'number') {
-          const diff = prev - rank;
-          if (diff > 0) moveText = `▲ +${diff}`;
-          else if (diff < 0) moveText = `▼ -${Math.abs(diff)}`;
-        }
+        if (diff > 0) moveText = `▲ +${diff}`;
+        else if (diff < 0) moveText = `▼ -${Math.abs(diff)}`;
+        const formText = p.formTokens.length > 0 ? p.formTokens.join(' ') : '—';
         const last5Text = p.last5.length > 0 ? p.last5.join(' ') : '—';
         const bonusText = p.wStreak >= 3 ? 'BONUS' : '—';
-        lines.push(`| ${rank} | ${moveText} | **${p.name}** | ${formatSigned(p.points)} | \`${last5Text}\` | ${p.streakLabel} | ${bonusText} |`);
+        lines.push(`| ${rank} | ${moveText} | **${p.name}** | \`${formText}\` | ${formatSigned(p.points)} | \`${last5Text}\` | ${p.streakLabel} | ${bonusText} |`);
       });
       return lines.join('\n');
     }
@@ -387,7 +402,12 @@
         tr.innerHTML = `
           <td class="py-4 px-4 sm:px-6 text-center font-bold ${idx === 0 ? 'text-amber-400' : 'text-slate-400'}">${rank}</td>
           <td class="py-4 px-2 text-center">${renderMovementBadge(p.name, rank)}</td>
-          <td class="py-4 px-4 font-semibold text-white">${escapeHtml(p.name)}</td>
+          <td class="py-4 px-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-semibold text-white">${escapeHtml(p.name)}</span>
+              ${renderFormBadges(p.formTokens)}
+            </div>
+          </td>
           <td class="py-4 px-4 text-center font-bold text-base tabular-nums ${pointsColor}">${formatSigned(p.points)}</td>
           <td class="py-4 px-4 text-center"><span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-950/70 border border-slate-800 text-base leading-none whitespace-nowrap">${p.last5.length > 0 ? p.last5.join(' ') : '<span class="text-slate-500 text-xs">—</span>'}</span></td>
           <td class="py-4 px-4 text-center font-mono font-bold tabular-nums ${p.wStreak > 0 ? 'text-emerald-400' : p.lStreak > 0 ? 'text-rose-400' : 'text-slate-500'}">${p.streakLabel}</td>
@@ -431,19 +451,31 @@
       const newRanks = {};
       currentPlayers.forEach((p, idx) => { newRanks[p.name] = idx + 1; });
 
-      const lastText = loadLastText();
       const savedRanks = loadRanks();
+      locksMap = loadLocks();
 
-      if (lastText && lastText !== text && Object.keys(savedRanks).length > 0) {
-        prevRanksMap = savedRanks;
-        saveRanks(newRanks);
-      } else if (Object.keys(savedRanks).length === 0) {
-        prevRanksMap = newRanks;
-        saveRanks(newRanks);
+      if (Object.keys(savedRanks).length === 0) {
+        currentPlayers.forEach((p, idx) => {
+          locksMap[p.name] = { diff: 0, rank: idx + 1 };
+        });
       } else {
-        prevRanksMap = savedRanks;
+        currentPlayers.forEach((p, idx) => {
+          const newRank = idx + 1;
+          const prevRank = savedRanks[p.name];
+          const existingLock = locksMap[p.name];
+
+          if (typeof prevRank === 'number' && prevRank !== newRank) {
+            locksMap[p.name] = { diff: prevRank - newRank, rank: newRank };
+          } else if (existingLock && existingLock.rank === newRank) {
+            locksMap[p.name] = existingLock;
+          } else if (!existingLock) {
+            locksMap[p.name] = { diff: 0, rank: newRank };
+          }
+        });
       }
-      saveLastText(text);
+
+      saveRanks(newRanks);
+      saveLocks(locksMap);
       renderTable();
     }
 
@@ -462,6 +494,20 @@
     }
 
     btnReload.addEventListener('click', loadResultsFile);
+
+    btnResetLocks.addEventListener('click', () => {
+      locksMap = {};
+      const freshRanks = {};
+      currentPlayers.forEach((p, idx) => {
+        const rank = idx + 1;
+        freshRanks[p.name] = rank;
+        locksMap[p.name] = { diff: 0, rank };
+      });
+      saveRanks(freshRanks);
+      saveLocks(locksMap);
+      renderTable();
+      showToast('Strelice su resetovane na trenutnu tabelu.');
+    });
 
     roiOddsInput.addEventListener('input', () => {
       try { localStorage.setItem(ODDS_STORAGE_KEY, roiOddsInput.value); } catch (e) {}
