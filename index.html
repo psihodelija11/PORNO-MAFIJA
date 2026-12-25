@@ -520,9 +520,14 @@
       tempArea.style.opacity = '0';
       document.body.appendChild(tempArea);
       tempArea.select();
-      try { document.execCommand('copy'); showToast('Markdown tabela je kopirana!'); }
-      catch (e) { showError('Kopiranje nije uspelo.'); }
-      finally { document.body.removeChild(tempArea); }
+      try {
+        document.execCommand('copy');
+        showToast('Markdown tabela je kopirana!');
+      } catch (e) {
+        showError('Kopiranje nije uspelo.');
+      } finally {
+        document.body.removeChild(tempArea);
+      }
     });
 
     btnToggleAllAudit.addEventListener('click', () => {
