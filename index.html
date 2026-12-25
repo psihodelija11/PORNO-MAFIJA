@@ -110,7 +110,7 @@ Petar WWW-2LWW" class="w-full rounded-xl bg-slate-950 border border-slate-800 fo
           <thead>
             <tr class="bg-slate-950/60 text-slate-400 text-xs uppercase tracking-wider border-b border-slate-800">
               <th class="py-3.5 px-4 sm:px-6 text-center w-14">#</th>
-              <th class="py-3.5 px-2 text-center w-16" title="Promjena pozicije">Promjena</th>
+              <th class="py-3.5 px-2 text-center w-16" title="Promena pozicije">Promena</th>
               <th class="py-3.5 px-4">Igrač</th>
               <th class="py-3.5 px-4 text-center">Poeni</th>
               <th class="py-3.5 px-4 text-center">Zadnjih 5</th>
@@ -208,7 +208,6 @@ Petar WWW-2LWW" class="w-full rounded-xl bg-slate-950 border border-slate-800 fo
 
   <script>
     let currentPlayers = [];
-    let lastRenderedRanks = {};
     let allAuditsOpen = false;
     const expandedRows = new Set();
 
@@ -501,15 +500,11 @@ Petar WWW-2LWW" class="w-full rounded-xl bg-slate-950 border border-slate-800 fo
     function saveOddsToStorage(val) { try { localStorage.setItem(ODDS_STORAGE_KEY, val); } catch (e) {} }
     function loadOddsFromStorage() { try { return localStorage.getItem(ODDS_STORAGE_KEY); } catch (e) { return null; } }
 
-    function calculate({ updateBaseline = false } = {}) {
+    function calculate({ seedIfEmpty = false } = {}) {
       hideError();
       const rawText = playerInput.value;
       saveToStorage(rawText);
       saveOddsToStorage(roiOddsInput.value);
-
-      const storedRanks = loadPrevRanks();
-      const baselineForComparison =
-        Object.keys(lastRenderedRanks).length > 0 ? lastRenderedRanks : storedRanks;
 
       const lines = rawText.split(/\r?\n/);
       const results = [];
@@ -528,15 +523,15 @@ Petar WWW-2LWW" class="w-full rounded-xl bg-slate-950 border border-slate-800 fo
       results.sort((a, b) => b.points - a.points);
       currentPlayers = results;
 
-      const nextRanks = {};
-      currentPlayers.forEach((p, idx) => { nextRanks[p.name] = idx + 1; });
-
-      if (updateBaseline || Object.keys(storedRanks).length === 0) {
-        savePrevRanks(nextRanks);
+      let prevRanks = loadPrevRanks();
+      if (seedIfEmpty && Object.keys(prevRanks).length === 0 && currentPlayers.length > 0) {
+        const initial = {};
+        currentPlayers.forEach((p, idx) => { initial[p.name] = idx + 1; });
+        savePrevRanks(initial);
+        prevRanks = initial;
       }
 
-      renderTableWithRanks(baselineForComparison);
-      lastRenderedRanks = nextRanks;
+      renderTableWithRanks(prevRanks);
     }
 
     btnSnapshot.addEventListener('click', () => {
@@ -547,14 +542,13 @@ Petar WWW-2LWW" class="w-full rounded-xl bg-slate-950 border border-slate-800 fo
       const map = {};
       currentPlayers.forEach((p, idx) => { map[p.name] = idx + 1; });
       savePrevRanks(map);
-      lastRenderedRanks = { ...map };
       renderTableWithRanks(map);
       showToast('Trenutni poredak je sačuvan kao baza!');
     });
 
     btnCopyMarkdown.addEventListener('click', () => {
       if (currentPlayers.length === 0) { showError('Nema podataka za kopiranje. Prvo izračunaj tabelu.'); return; }
-      const md = buildMarkdownTable(currentPlayers, lastRenderedRanks);
+      const md = buildMarkdownTable(currentPlayers, loadPrevRanks());
       const tempArea = document.createElement('textarea');
       tempArea.value = md;
       tempArea.style.position = 'fixed';
@@ -571,7 +565,6 @@ Petar WWW-2LWW" class="w-full rounded-xl bg-slate-950 border border-slate-800 fo
       playerInput.value = '';
       saveToStorage('');
       savePrevRanks({});
-      lastRenderedRanks = {};
       currentPlayers = [];
       expandedRows.clear();
       hideError();
@@ -582,7 +575,7 @@ Petar WWW-2LWW" class="w-full rounded-xl bg-slate-950 border border-slate-800 fo
       allAuditsOpen = !allAuditsOpen;
       if (allAuditsOpen) currentPlayers.forEach((p) => expandedRows.add(p.name));
       else expandedRows.clear();
-      renderTableWithRanks(lastRenderedRanks);
+      renderTableWithRanks(loadPrevRanks());
     });
 
     let inputTimer = null;
@@ -593,7 +586,7 @@ Petar WWW-2LWW" class="w-full rounded-xl bg-slate-950 border border-slate-800 fo
       if (saved !== null) playerInput.value = saved;
       const savedOdds = loadOddsFromStorage();
       if (savedOdds !== null) roiOddsInput.value = savedOdds;
-      calculate({ updateBaseline: true });
+      calculate({ seedIfEmpty: true });
     });
   </script>
 </body></html>
