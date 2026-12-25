@@ -95,7 +95,10 @@
             <tr class="bg-slate-950/60 text-slate-400 text-xs uppercase tracking-wider border-b border-slate-800">
               <th class="py-3.5 px-4 sm:px-6 text-center w-14">#</th>
               <th class="py-3.5 px-2 text-center w-16" title="Promena pozicije">Promena</th>
-              <th class="py-3.5 px-4">Igrač &amp; Forma</th>
+              <th class="py-3.5 px-4">Igrač</th>
+              <th class="py-3.5 px-2 text-center" title="Ukupno pobeda">W</th>
+              <th class="py-3.5 px-2 text-center" title="Ukupno poraza">L</th>
+              <th class="py-3.5 px-2 text-center" title="Ukupno -2 unosa">-2</th>
               <th class="py-3.5 px-4 text-center">Poeni</th>
               <th class="py-3.5 px-4 text-center">Zadnjih 5</th>
               <th class="py-3.5 px-4 text-center">Streak</th>
@@ -244,7 +247,7 @@
     function scorePlayer(name, tokens) {
       let points = 0, wStreak = 0, lStreak = 0, maxWStreak = 0, maxLStreak = 0;
       let wCount = 0, lCount = 0, doubleLCount = 0, bonusWinsCount = 0, bonus = false;
-      const history = [], audit = [], rawLast5 = [];
+      const history = [], audit = [];
 
       for (let idx = 0; idx < tokens.length; idx++) {
         const tok = tokens[idx];
@@ -275,7 +278,6 @@
           streakNote = `Skipra -2, L ${prevL}→${lStreak}L`;
         }
         history.push(symbol);
-        rawLast5.push(tok);
         audit.push({ step: idx + 1, token: tok, delta, sum: points, streak: streakNote, symbol });
       }
 
@@ -291,23 +293,8 @@
       return {
         name, points, wStreak, lStreak, maxWStreak, maxLStreak,
         wCount, lCount, totalL, doubleLCount, bonusWinsCount, roi,
-        bonus: wStreak >= 3, streakLabel, last5: history.slice(-5), formTokens: rawLast5.slice(-5),
-        last5Points, hasLast5: last5Audit.length > 0, audit,
+        bonus: wStreak >= 3, streakLabel, last5: history.slice(-5), last5Points, hasLast5: last5Audit.length > 0, audit,
       };
-    }
-
-    function renderFormBadges(tokens) {
-      if (!tokens || tokens.length === 0) return '';
-      const chips = tokens.map((tok) => {
-        if (tok === 'W') {
-          return `<span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40" title="W">W</span>`;
-        }
-        if (tok === '-2') {
-          return `<span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded text-[10px] font-extrabold bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/50" title="-2">-2</span>`;
-        }
-        return `<span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded text-[10px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40" title="L">L</span>`;
-      }).join('');
-      return `<span class="inline-flex items-center gap-1 flex-wrap">${chips}</span>`;
     }
 
     function renderMovementBadge(playerName, currentRank) {
@@ -367,8 +354,8 @@
 
     function buildMarkdownTable(players) {
       const lines = [
-        '| # | ± | Igrač | Forma | Poeni | Zadnjih 5 | Streak | Bonus |',
-        '| :---: | :---: | :--- | :---: | :---: | :---: | :---: | :---: |',
+        '| # | ± | Igrač | W | L | -2 | Poeni | Zadnjih 5 | Streak | Bonus |',
+        '| :---: | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |',
       ];
       players.forEach((p, i) => {
         const rank = i + 1;
@@ -376,10 +363,9 @@
         let moveText = '—';
         if (diff > 0) moveText = `▲ +${diff}`;
         else if (diff < 0) moveText = `▼ -${Math.abs(diff)}`;
-        const formText = p.formTokens.length > 0 ? p.formTokens.join(' ') : '—';
         const last5Text = p.last5.length > 0 ? p.last5.join(' ') : '—';
         const bonusText = p.wStreak >= 3 ? 'BONUS' : '—';
-        lines.push(`| ${rank} | ${moveText} | **${p.name}** | \`${formText}\` | ${formatSigned(p.points)} | \`${last5Text}\` | ${p.streakLabel} | ${bonusText} |`);
+        lines.push(`| ${rank} | ${moveText} | **${p.name}** | ${p.wCount} | ${p.totalL} | ${p.doubleLCount} | ${formatSigned(p.points)} | \`${last5Text}\` | ${p.streakLabel} | ${bonusText} |`);
       });
       return lines.join('\n');
     }
@@ -402,12 +388,10 @@
         tr.innerHTML = `
           <td class="py-4 px-4 sm:px-6 text-center font-bold ${idx === 0 ? 'text-amber-400' : 'text-slate-400'}">${rank}</td>
           <td class="py-4 px-2 text-center">${renderMovementBadge(p.name, rank)}</td>
-          <td class="py-4 px-4">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="font-semibold text-white">${escapeHtml(p.name)}</span>
-              ${renderFormBadges(p.formTokens)}
-            </div>
-          </td>
+          <td class="py-4 px-4 font-semibold text-white">${escapeHtml(p.name)}</td>
+          <td class="py-4 px-2 text-center font-mono font-bold text-emerald-400 tabular-nums">${p.wCount}</td>
+          <td class="py-4 px-2 text-center font-mono font-bold text-rose-400 tabular-nums">${p.totalL}</td>
+          <td class="py-4 px-2 text-center font-mono font-bold text-fuchsia-300 tabular-nums">${p.doubleLCount}</td>
           <td class="py-4 px-4 text-center font-bold text-base tabular-nums ${pointsColor}">${formatSigned(p.points)}</td>
           <td class="py-4 px-4 text-center"><span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-950/70 border border-slate-800 text-base leading-none whitespace-nowrap">${p.last5.length > 0 ? p.last5.join(' ') : '<span class="text-slate-500 text-xs">—</span>'}</span></td>
           <td class="py-4 px-4 text-center font-mono font-bold tabular-nums ${p.wStreak > 0 ? 'text-emerald-400' : p.lStreak > 0 ? 'text-rose-400' : 'text-slate-500'}">${p.streakLabel}</td>
@@ -427,7 +411,7 @@
           const stepsHtml = p.audit.length > 0
             ? p.audit.map((a) => `<div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs font-mono"><span class="text-slate-500">#${a.step}</span><span class="text-white font-bold">${a.token}</span><span class="text-slate-500">→</span><span class="${a.delta > 0 ? 'text-emerald-400' : 'text-rose-400'} font-semibold">${formatSigned(a.delta)}</span><span class="text-slate-500">Σ</span><span class="text-slate-200 font-semibold">${formatSigned(a.sum)}</span><span class="text-slate-500">(${a.streak})</span></div>`).join('')
             : '<span class="text-slate-500 text-xs">Nema unetih rezultata za ovog igrača.</span>';
-          auditTr.innerHTML = `<td colspan="8" class="px-4 sm:px-6 py-4 border-t border-slate-800/50"><div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2.5">Audit korak-po-korak za <span class="text-white">${escapeHtml(p.name)}</span> (${p.audit.length} unosa)</div><div class="flex flex-wrap gap-2">${stepsHtml}</div></td>`;
+          auditTr.innerHTML = `<td colspan="11" class="px-4 sm:px-6 py-4 border-t border-slate-800/50"><div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2.5">Audit korak-po-korak za <span class="text-white">${escapeHtml(p.name)}</span> (${p.audit.length} unosa)</div><div class="flex flex-wrap gap-2">${stepsHtml}</div></td>`;
           tableBody.appendChild(auditTr);
         }
       });
