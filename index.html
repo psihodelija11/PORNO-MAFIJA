@@ -36,7 +36,7 @@
       <div>
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold tracking-wide uppercase mb-3">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-          Automatski obračun &amp; Audit
+          Izvor: rezultati.txt
         </div>
         <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
           Kalkulator Tabele <span class="text-emerald-400">&amp;</span> Nizova
@@ -50,46 +50,30 @@
       </div>
     </header>
 
-    <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl shadow-black/20 mb-8">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
-        <label for="playerInput" class="text-sm font-semibold text-slate-200">
-          Unesi igrače i njihove nizove <span class="text-slate-500 font-normal">(jedan igrač po redu)</span>
+    <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/20 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="text-xs sm:text-sm text-slate-400">
+        Podaci se učitavaju iz <code class="text-slate-200 bg-slate-800/80 px-1.5 py-0.5 rounded">rezultati.txt</code>
+        <span id="statusText" class="ml-2 text-slate-500"></span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <label for="roiOddsInput" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-300">
+          <span>ROI kvota:</span>
+          <input id="roiOddsInput" type="number" step="0.05" min="1.01" value="1.53" class="w-16 bg-transparent text-emerald-400 font-mono font-bold outline-none text-right">
         </label>
-        <div class="flex flex-wrap items-center gap-2">
-          <label for="roiOddsInput" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-300">
-            <span>ROI kvota:</span>
-            <input id="roiOddsInput" type="number" step="0.05" min="1.01" value="1.53" class="w-16 bg-transparent text-emerald-400 font-mono font-bold outline-none text-right">
-          </label>
-          <button id="btnClear" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-950/50 hover:bg-rose-900/60 text-rose-300 border border-rose-900/50 transition-colors cursor-pointer">
-            Obriši sve
-          </button>
-        </div>
+        <button id="btnReload" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors cursor-pointer">
+          Osveži rezultate
+        </button>
+        <button id="btnCopyMarkdown" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition-colors inline-flex items-center gap-1.5 cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+          </svg>
+          Kopiraj Markdown
+        </button>
       </div>
-
-      <textarea id="playerInput" rows="5" spellcheck="false" placeholder="Primer:
-Marko: W W W -2 W L L L W L W W L L W W W W L
-Petar WWW-2LWW" class="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-emerald-500/70 focus:ring-2 focus:ring-emerald-500/20 outline-none p-4 text-sm sm:text-base font-mono text-slate-100 placeholder-slate-600 transition-all resize-y"></textarea>
-
-      <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <p class="text-xs text-slate-500">
-          Podržani formati: <code class="text-slate-300 bg-slate-800/80 px-1.5 py-0.5 rounded">Ime: W W -2 L</code> ili spojeno <code class="text-slate-300 bg-slate-800/80 px-1.5 py-0.5 rounded">Ime WWW-2L</code>
-        </p>
-        <div class="flex flex-wrap items-center gap-2.5">
-          <button id="btnCalculate" type="button" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white shadow-lg shadow-emerald-950/50 transition-all cursor-pointer">
-            Izračunaj tabelu
-          </button>
-          <button id="btnCopyMarkdown" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-slate-100 border border-slate-700 transition-all inline-flex items-center gap-2 cursor-pointer">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
-              <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
-            </svg>
-            Kopiraj Markdown tabelu
-          </button>
-        </div>
-      </div>
-
-      <div id="errorBox" class="hidden mt-4 p-3.5 rounded-xl bg-rose-950/60 border border-rose-800/70 text-rose-200 text-sm"></div>
     </section>
+
+    <div id="errorBox" class="hidden mb-6 p-3.5 rounded-xl bg-rose-950/60 border border-rose-800/70 text-rose-200 text-sm"></div>
 
     <section class="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden shadow-xl shadow-black/20">
       <div class="px-5 sm:px-6 py-4 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -121,78 +105,47 @@ Petar WWW-2LWW" class="w-full rounded-xl bg-slate-950 border border-slate-800 fo
       </div>
 
       <div id="emptyState" class="hidden py-14 px-6 text-center text-slate-500">
-        Nema unetih igrača. Unesi podatke iznad i klikni <strong class="text-slate-300">Izračunaj tabelu</strong>.
+        Nema učitanih igrača iz <code class="text-slate-300">rezultati.txt</code>.
       </div>
     </section>
 
     <section id="miniTablesSection" class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <div class="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden shadow-lg shadow-black/20">
-        <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between">
-          <h3 class="text-sm font-bold text-white flex items-center gap-2"><span>🟩</span><span>Najviše W</span></h3>
-          <span class="text-[11px] text-slate-400">top 5</span>
-        </div>
+        <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between"><h3 class="text-sm font-bold text-white flex items-center gap-2"><span>🟩</span><span>Najviše W</span></h3><span class="text-[11px] text-slate-400">top 5</span></div>
         <div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs"><tbody id="mostWTableBody" class="divide-y divide-slate-800/70"></tbody></table></div>
       </div>
-
       <div class="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden shadow-lg shadow-black/20">
-        <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between">
-          <h3 class="text-sm font-bold text-white flex items-center gap-2"><span>🟥</span><span>Najviše L</span></h3>
-          <span class="text-[11px] text-slate-400">top 5</span>
-        </div>
+        <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between"><h3 class="text-sm font-bold text-white flex items-center gap-2"><span>🟥</span><span>Najviše L</span></h3><span class="text-[11px] text-slate-400">top 5</span></div>
         <div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs"><tbody id="mostLTableBody" class="divide-y divide-slate-800/70"></tbody></table></div>
       </div>
-
       <div class="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden shadow-lg shadow-black/20">
-        <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between">
-          <h3 class="text-sm font-bold text-white flex items-center gap-2"><span>🟥²</span><span>Najviše -2</span></h3>
-          <span class="text-[11px] text-slate-400">top 5</span>
-        </div>
+        <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between"><h3 class="text-sm font-bold text-white flex items-center gap-2"><span>🟥²</span><span>Najviše -2</span></h3><span class="text-[11px] text-slate-400">top 5</span></div>
         <div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs"><tbody id="mostMinus2TableBody" class="divide-y divide-slate-800/70"></tbody></table></div>
       </div>
-
       <div class="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden shadow-lg shadow-black/20">
-        <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between">
-          <h3 class="text-sm font-bold text-white flex items-center gap-2"><span>⚡</span><span>Bonus pobede</span></h3>
-          <span class="text-[11px] text-slate-400">top 5</span>
-        </div>
+        <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between"><h3 class="text-sm font-bold text-white flex items-center gap-2"><span>⚡</span><span>Bonus pobede</span></h3><span class="text-[11px] text-slate-400">top 5</span></div>
         <div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs"><tbody id="mostBonusWinsTableBody" class="divide-y divide-slate-800/70"></tbody></table></div>
       </div>
-
       <div class="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden shadow-lg shadow-black/20">
-        <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between">
-          <h3 class="text-sm font-bold text-white flex items-center gap-2"><span>📈</span><span>ROI %</span></h3>
-          <span class="text-[11px] text-slate-400">top 5</span>
-        </div>
+        <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between"><h3 class="text-sm font-bold text-white flex items-center gap-2"><span>📈</span><span>ROI %</span></h3><span class="text-[11px] text-slate-400">top 5</span></div>
         <div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs"><tbody id="roiTableBody" class="divide-y divide-slate-800/70"></tbody></table></div>
       </div>
-
       <div class="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden shadow-lg shadow-black/20">
-        <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between">
-          <h3 class="text-sm font-bold text-white flex items-center gap-2"><span>🏆</span><span>Najduži W niz</span></h3>
-          <span class="text-[11px] text-slate-400">top 5</span>
-        </div>
+        <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between"><h3 class="text-sm font-bold text-white flex items-center gap-2"><span>🏆</span><span>Najduži W niz</span></h3><span class="text-[11px] text-slate-400">top 5</span></div>
         <div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs"><tbody id="maxWStreakTableBody" class="divide-y divide-slate-800/70"></tbody></table></div>
       </div>
-
       <div class="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden shadow-lg shadow-black/20">
-        <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between">
-          <h3 class="text-[13px] font-bold text-white flex items-center gap-1.5 whitespace-nowrap"><span>🔥</span><span>Forma 5 dana (+)</span></h3>
-          <span class="text-[11px] text-slate-400">top 5</span>
-        </div>
+        <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between"><h3 class="text-[13px] font-bold text-white flex items-center gap-1.5 whitespace-nowrap"><span>🔥</span><span>Forma 5 dana (+)</span></h3><span class="text-[11px] text-slate-400">top 5</span></div>
         <div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs"><tbody id="last5PointsTableBody" class="divide-y divide-slate-800/70"></tbody></table></div>
       </div>
-
       <div class="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden shadow-lg shadow-black/20">
-        <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between">
-          <h3 class="text-[13px] font-bold text-white flex items-center gap-1.5 whitespace-nowrap"><span>📉</span><span>Forma 5 dana (-)</span></h3>
-          <span class="text-[11px] text-slate-400">top 5</span>
-        </div>
+        <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between"><h3 class="text-[13px] font-bold text-white flex items-center gap-1.5 whitespace-nowrap"><span>📉</span><span>Forma 5 dana (-)</span></h3><span class="text-[11px] text-slate-400">top 5</span></div>
         <div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs"><tbody id="lowestPointsTableBody" class="divide-y divide-slate-800/70"></tbody></table></div>
       </div>
     </section>
 
     <footer class="mt-8 text-center text-xs text-slate-600">
-      Sva pravila i obračun rade lokalno u tvom pregledaču — bez grešaka i bez čitanja slika.
+      Sva pravila i obračun rade lokalno u tvom pregledaču.
     </footer>
   </div>
 
@@ -204,17 +157,17 @@ Petar WWW-2LWW" class="w-full rounded-xl bg-slate-950 border border-slate-800 fo
   </div>
 
   <script>
+    let rawResultsText = '';
     let currentPlayers = [];
     let prevRanksMap = {};
     let allAuditsOpen = false;
     const expandedRows = new Set();
 
-    const playerInput = document.getElementById('playerInput');
     const roiOddsInput = document.getElementById('roiOddsInput');
-    const btnCalculate = document.getElementById('btnCalculate');
+    const btnReload = document.getElementById('btnReload');
     const btnCopyMarkdown = document.getElementById('btnCopyMarkdown');
-    const btnClear = document.getElementById('btnClear');
     const btnToggleAllAudit = document.getElementById('btnToggleAllAudit');
+    const statusText = document.getElementById('statusText');
     const tableBody = document.getElementById('tableBody');
     const mostWTableBody = document.getElementById('mostWTableBody');
     const mostLTableBody = document.getElementById('mostLTableBody');
@@ -229,23 +182,21 @@ Petar WWW-2LWW" class="w-full rounded-xl bg-slate-950 border border-slate-800 fo
     const toast = document.getElementById('toast');
     const toastText = document.getElementById('toastText');
 
-    const STORAGE_KEY = 'kalkulator_tabele_entries_v2';
     const ODDS_STORAGE_KEY = 'kalkulator_tabele_roi_odds_v2';
-    const RANKS_STORAGE_KEY = 'kalkulator_tabele_ranks_v3';
+    const RANKS_STORAGE_KEY = 'kalkulator_tabele_ranks_v4';
+    const TEXT_HASH_KEY = 'kalkulator_tabele_last_text_v4';
 
     function loadRanks() {
-      try {
-        const raw = localStorage.getItem(RANKS_STORAGE_KEY);
-        return raw ? JSON.parse(raw) : {};
-      } catch (e) {
-        return {};
-      }
+      try { return JSON.parse(localStorage.getItem(RANKS_STORAGE_KEY) || '{}'); } catch (e) { return {}; }
     }
-
     function saveRanks(map) {
-      try {
-        localStorage.setItem(RANKS_STORAGE_KEY, JSON.stringify(map));
-      } catch (e) {}
+      try { localStorage.setItem(RANKS_STORAGE_KEY, JSON.stringify(map)); } catch (e) {}
+    }
+    function loadLastText() {
+      try { return localStorage.getItem(TEXT_HASH_KEY) || ''; } catch (e) { return ''; }
+    }
+    function saveLastText(txt) {
+      try { localStorage.setItem(TEXT_HASH_KEY, txt); } catch (e) {}
     }
 
     function getRoiOdds() {
@@ -261,23 +212,15 @@ Petar WWW-2LWW" class="w-full rounded-xl bg-slate-950 border border-slate-800 fo
       for (const chunk of chunks) {
         let i = 0;
         while (i < chunk.length) {
-          if (chunk.slice(i, i + 2) === '-2') {
-            tokens.push('-2');
-            i += 2;
-          } else if (chunk[i] === 'W' || chunk[i] === 'L') {
-            tokens.push(chunk[i]);
-            i += 1;
-          } else {
-            throw new Error(`Nepoznata oznaka "${chunk[i]}" kod igrača "${playerName}". Dozvoljeno je samo: W, L, -2.`);
-          }
+          if (chunk.slice(i, i + 2) === '-2') { tokens.push('-2'); i += 2; }
+          else if (chunk[i] === 'W' || chunk[i] === 'L') { tokens.push(chunk[i]); i += 1; }
+          else { throw new Error(`Nepoznata oznaka "${chunk[i]}" kod igrača "${playerName}".`); }
         }
       }
       return tokens;
     }
 
-    function formatSigned(value) {
-      return value > 0 ? `+${value}` : `${value}`;
-    }
+    function formatSigned(value) { return value > 0 ? `+${value}` : `${value}`; }
 
     function parseLine(line) {
       const trimmed = line.trim();
@@ -291,10 +234,7 @@ Petar WWW-2LWW" class="w-full rounded-xl bg-slate-950 border border-slate-800 fo
       }
       const firstSpace = trimmed.search(/\s/);
       if (firstSpace === -1) return { name: trimmed, sequence: '' };
-      return {
-        name: trimmed.slice(0, firstSpace).trim(),
-        sequence: trimmed.slice(firstSpace + 1).trim(),
-      };
+      return { name: trimmed.slice(0, firstSpace).trim(), sequence: trimmed.slice(firstSpace + 1).trim() };
     }
 
     function scorePlayer(name, tokens) {
@@ -340,7 +280,6 @@ Petar WWW-2LWW" class="w-full rounded-xl bg-slate-950 border border-slate-800 fo
       const betProfitUnits = wCount * (odds - 1) - totalL * 1;
       const roi = totalTickets > 0 ? Math.round((betProfitUnits / totalTickets) * 100) : 0;
       const streakLabel = wStreak > 0 ? `${wStreak}W` : lStreak > 0 ? `${lStreak}L` : '0';
-
       const last5Audit = audit.slice(-5);
       const last5Points = last5Audit.reduce((acc, item) => acc + item.delta, 0);
 
@@ -366,6 +305,10 @@ Petar WWW-2LWW" class="w-full rounded-xl bg-slate-950 border border-slate-800 fo
       return `<span class="inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-extrabold" title="Bez promene (#${currentRank})">—</span>`;
     }
 
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
     function renderMiniTables() {
       const renderRankList = (tbody, items, valueFormatter, emptyText) => {
         if (items.length === 0) {
@@ -380,29 +323,14 @@ Petar WWW-2LWW" class="w-full rounded-xl bg-slate-950 border border-slate-800 fo
         `).join('');
       };
 
-      const mostW = [...currentPlayers].filter((p) => p.wCount > 0).sort((a, b) => b.wCount - a.wCount || b.points - a.points).slice(0, 5);
-      renderRankList(mostWTableBody, mostW, (p) => `<span class="text-emerald-400 font-bold">${p.wCount}</span>`, 'Nema W unosa');
-
-      const mostL = [...currentPlayers].filter((p) => p.totalL > 0).sort((a, b) => b.totalL - a.totalL || a.points - b.points).slice(0, 5);
-      renderRankList(mostLTableBody, mostL, (p) => `<span class="text-rose-400 font-bold">${p.totalL}</span>`, 'Nema L unosa');
-
-      const mostMinus2 = [...currentPlayers].filter((p) => p.doubleLCount > 0).sort((a, b) => b.doubleLCount - a.doubleLCount || a.points - b.points).slice(0, 5);
-      renderRankList(mostMinus2TableBody, mostMinus2, (p) => `<span class="text-rose-300 font-bold">${p.doubleLCount}</span>`, 'Nema -2 unosa');
-
-      const mostBonusWins = [...currentPlayers].filter((p) => p.bonusWinsCount > 0).sort((a, b) => b.bonusWinsCount - a.bonusWinsCount || b.points - a.points).slice(0, 5);
-      renderRankList(mostBonusWinsTableBody, mostBonusWins, (p) => `<span class="text-emerald-300 font-bold">${p.bonusWinsCount}</span>`, 'Nema bonus pobeda');
-
-      const topRoi = [...currentPlayers].filter((p) => p.audit.length > 0).sort((a, b) => b.roi - a.roi || b.points - a.points).slice(0, 5);
-      renderRankList(roiTableBody, topRoi, (p) => `<span class="${p.roi >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-bold">${formatSigned(p.roi)}%</span>`, 'Nema podataka');
-
-      const topMaxW = [...currentPlayers].filter((p) => p.maxWStreak > 0).sort((a, b) => b.maxWStreak - a.maxWStreak || b.points - a.points).slice(0, 5);
-      renderRankList(maxWStreakTableBody, topMaxW, (p) => `<span class="text-amber-300 font-bold">${p.maxWStreak}W</span>`, 'Nema W nizova');
-
-      const topLast5Points = [...currentPlayers].filter((p) => p.hasLast5).sort((a, b) => b.last5Points - a.last5Points || b.points - a.points).slice(0, 5);
-      renderRankList(last5PointsTableBody, topLast5Points, (p) => `<span class="${p.last5Points >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-bold">${formatSigned(p.last5Points)}</span>`, 'Nema podataka');
-
-      const lowestLast5Points = [...currentPlayers].filter((p) => p.hasLast5).sort((a, b) => a.last5Points - b.last5Points || a.points - b.points).slice(0, 5);
-      renderRankList(lowestPointsTableBody, lowestLast5Points, (p) => `<span class="${p.last5Points < 0 ? 'text-rose-400' : p.last5Points === 0 ? 'text-slate-300' : 'text-amber-300'} font-bold">${formatSigned(p.last5Points)}</span>`, 'Nema podataka');
+      renderRankList(mostWTableBody, [...currentPlayers].filter(p => p.wCount > 0).sort((a,b) => b.wCount - a.wCount || b.points - a.points).slice(0,5), p => `<span class="text-emerald-400 font-bold">${p.wCount}</span>`, 'Nema W unosa');
+      renderRankList(mostLTableBody, [...currentPlayers].filter(p => p.totalL > 0).sort((a,b) => b.totalL - a.totalL || a.points - b.points).slice(0,5), p => `<span class="text-rose-400 font-bold">${p.totalL}</span>`, 'Nema L unosa');
+      renderRankList(mostMinus2TableBody, [...currentPlayers].filter(p => p.doubleLCount > 0).sort((a,b) => b.doubleLCount - a.doubleLCount || a.points - b.points).slice(0,5), p => `<span class="text-rose-300 font-bold">${p.doubleLCount}</span>`, 'Nema -2 unosa');
+      renderRankList(mostBonusWinsTableBody, [...currentPlayers].filter(p => p.bonusWinsCount > 0).sort((a,b) => b.bonusWinsCount - a.bonusWinsCount || b.points - a.points).slice(0,5), p => `<span class="text-emerald-300 font-bold">${p.bonusWinsCount}</span>`, 'Nema bonus pobeda');
+      renderRankList(roiTableBody, [...currentPlayers].filter(p => p.audit.length > 0).sort((a,b) => b.roi - a.roi || b.points - a.points).slice(0,5), p => `<span class="${p.roi >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-bold">${formatSigned(p.roi)}%</span>`, 'Nema podataka');
+      renderRankList(maxWStreakTableBody, [...currentPlayers].filter(p => p.maxWStreak > 0).sort((a,b) => b.maxWStreak - a.maxWStreak || b.points - a.points).slice(0,5), p => `<span class="text-amber-300 font-bold">${p.maxWStreak}W</span>`, 'Nema W nizova');
+      renderRankList(last5PointsTableBody, [...currentPlayers].filter(p => p.hasLast5).sort((a,b) => b.last5Points - a.last5Points || b.points - a.points).slice(0,5), p => `<span class="${p.last5Points >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-bold">${formatSigned(p.last5Points)}</span>`, 'Nema podataka');
+      renderRankList(lowestPointsTableBody, [...currentPlayers].filter(p => p.hasLast5).sort((a,b) => a.last5Points - b.last5Points || a.points - b.points).slice(0,5), p => `<span class="${p.last5Points < 0 ? 'text-rose-400' : p.last5Points === 0 ? 'text-slate-300' : 'text-amber-300'} font-bold">${formatSigned(p.last5Points)}</span>`, 'Nema podataka');
     }
 
     function showError(msg) { errorBox.textContent = msg; errorBox.classList.remove('hidden'); }
@@ -439,10 +367,6 @@ Petar WWW-2LWW" class="w-full rounded-xl bg-slate-950 border border-slate-800 fo
         lines.push(`| ${rank} | ${moveText} | **${p.name}** | ${formatSigned(p.points)} | \`${last5Text}\` | ${p.streakLabel} | ${bonusText} |`);
       });
       return lines.join('\n');
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     function renderTable() {
@@ -491,50 +415,61 @@ Petar WWW-2LWW" class="w-full rounded-xl bg-slate-950 border border-slate-800 fo
       renderMiniTables();
     }
 
-    function saveToStorage(text) { try { localStorage.setItem(STORAGE_KEY, text); } catch (e) {} }
-    function loadFromStorage() { try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; } }
-    function saveOddsToStorage(val) { try { localStorage.setItem(ODDS_STORAGE_KEY, val); } catch (e) {} }
-    function loadOddsFromStorage() { try { return localStorage.getItem(ODDS_STORAGE_KEY); } catch (e) { return null; } }
-
-    function calculate({ isInitialLoad = false } = {}) {
+    function computeFromText(text) {
       hideError();
-      const rawText = playerInput.value;
-      saveToStorage(rawText);
-      saveOddsToStorage(roiOddsInput.value);
-
-      const lines = rawText.split(/\r?\n/);
+      const lines = text.split(/\r?\n/);
       const results = [];
-      try {
-        for (const line of lines) {
-          const parsed = parseLine(line);
-          if (!parsed) continue;
-          const tokens = parseTokens(parsed.sequence, parsed.name);
-          results.push(scorePlayer(parsed.name, tokens));
-        }
-      } catch (err) {
-        showError(err.message);
-        return;
+      for (const line of lines) {
+        const parsed = parseLine(line);
+        if (!parsed) continue;
+        const tokens = parseTokens(parsed.sequence, parsed.name);
+        results.push(scorePlayer(parsed.name, tokens));
       }
-
       results.sort((a, b) => b.points - a.points);
       currentPlayers = results;
 
       const newRanks = {};
       currentPlayers.forEach((p, idx) => { newRanks[p.name] = idx + 1; });
 
+      const lastText = loadLastText();
       const savedRanks = loadRanks();
-      if (isInitialLoad) {
-        prevRanksMap = Object.keys(savedRanks).length > 0 ? savedRanks : newRanks;
-      } else {
-        prevRanksMap = Object.keys(savedRanks).length > 0 ? savedRanks : newRanks;
-        saveRanks(newRanks);
-      }
 
+      if (lastText && lastText !== text && Object.keys(savedRanks).length > 0) {
+        prevRanksMap = savedRanks;
+        saveRanks(newRanks);
+      } else if (Object.keys(savedRanks).length === 0) {
+        prevRanksMap = newRanks;
+        saveRanks(newRanks);
+      } else {
+        prevRanksMap = savedRanks;
+      }
+      saveLastText(text);
       renderTable();
     }
 
+    async function loadResultsFile() {
+      statusText.textContent = '(učitavam...)';
+      try {
+        const res = await fetch(`./rezultati.txt?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`Nije moguće učitati rezultati.txt (HTTP ${res.status})`);
+        rawResultsText = await res.text();
+        computeFromText(rawResultsText);
+        statusText.textContent = `• ${new Date().toLocaleTimeString('sr-RS', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+      } catch (err) {
+        showError(err.message);
+        statusText.textContent = '(greška)';
+      }
+    }
+
+    btnReload.addEventListener('click', loadResultsFile);
+
+    roiOddsInput.addEventListener('input', () => {
+      try { localStorage.setItem(ODDS_STORAGE_KEY, roiOddsInput.value); } catch (e) {}
+      if (rawResultsText) computeFromText(rawResultsText);
+    });
+
     btnCopyMarkdown.addEventListener('click', () => {
-      if (currentPlayers.length === 0) { showError('Nema podataka za kopiranje. Prvo izračunaj tabelu.'); return; }
+      if (currentPlayers.length === 0) { showError('Nema podataka za kopiranje.'); return; }
       const md = buildMarkdownTable(currentPlayers);
       const tempArea = document.createElement('textarea');
       tempArea.value = md;
@@ -543,21 +478,10 @@ Petar WWW-2LWW" class="w-full rounded-xl bg-slate-950 border border-slate-800 fo
       document.body.appendChild(tempArea);
       tempArea.select();
       try { document.execCommand('copy'); showToast('Markdown tabela je kopirana!'); }
-      catch (e) { showError('Kopiranje nije uspelo. Pokušaj ponovo.'); }
+      catch (e) { showError('Kopiranje nije uspelo.'); }
       finally { document.body.removeChild(tempArea); }
     });
 
-    btnCalculate.addEventListener('click', () => calculate());
-    btnClear.addEventListener('click', () => {
-      playerInput.value = '';
-      saveToStorage('');
-      saveRanks({});
-      prevRanksMap = {};
-      currentPlayers = [];
-      expandedRows.clear();
-      hideError();
-      renderTable();
-    });
     btnToggleAllAudit.addEventListener('click', () => {
       if (currentPlayers.length === 0) return;
       allAuditsOpen = !allAuditsOpen;
@@ -566,15 +490,12 @@ Petar WWW-2LWW" class="w-full rounded-xl bg-slate-950 border border-slate-800 fo
       renderTable();
     });
 
-    let inputTimer = null;
-    playerInput.addEventListener('input', () => { clearTimeout(inputTimer); inputTimer = setTimeout(() => calculate(), 250); });
-    roiOddsInput.addEventListener('input', () => { clearTimeout(inputTimer); inputTimer = setTimeout(() => calculate(), 150); });
     window.addEventListener('DOMContentLoaded', () => {
-      const saved = loadFromStorage();
-      if (saved !== null) playerInput.value = saved;
-      const savedOdds = loadOddsFromStorage();
-      if (savedOdds !== null) roiOddsInput.value = savedOdds;
-      calculate({ isInitialLoad: true });
+      try {
+        const savedOdds = localStorage.getItem(ODDS_STORAGE_KEY);
+        if (savedOdds !== null) roiOddsInput.value = savedOdds;
+      } catch (e) {}
+      loadResultsFile();
     });
   </script>
 </body></html>
