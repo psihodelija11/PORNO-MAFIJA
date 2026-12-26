@@ -1,9 +1,9 @@
-Ledu: W W W -2 W L L L W L W W L L W W W W L L W W L
+Ledu: W W W -2 W L L L W L W W L L W W W W L L W W -2
 Goran J: W W W W W W W W L L W W -2 L W W W W W W L W L L L
-Yapanac: W W W W -2 W W L L L -2 W -2 W W L W L -2 W L W W L L
+Yapanac: W W W W -2 W W L L L -2 W -2 W W L W L -2 W L W W L -2
 Ftk: W W W W W -2 L W L W W W W W L W L W W W L L W W
 Meljak: W W W W -2 W W W L L W W L W W W L W W W W W W W
 Igor: L W W L -2 W W W W L W W W W W W W W -2 W L W L W W -2
 Zeljko: L W W W W W W L W W W W L W L L L W W W L W W W
-Doncula: L L W W W W L L L -2 W W L L W W -2 -2 W W W W L
+Doncula: L L W W W W L L L -2 W W L L W W -2 -2 W W W W -2
 Blok19: L L W L -2 W W L L L W W -2 W L L W W W -2 L W W W L
